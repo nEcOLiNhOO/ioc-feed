@@ -1,0 +1,130 @@
+# Configuração do agregador de feeds IOC. Copiar para config.toml e ajustar.
+# Caminhos relativos são relativos a este ficheiro.
+
+[general]
+state_dir = "state"            # SQLite + cache dos downloads
+output_dir = "output"          # o que o nginx serve
+keep_versions = 48             # versões arquivadas para rollback
+user_agent = "ioc-feed-aggregator/0.1"
+webhook_url = ""               # opcional: Teams/Slack incoming webhook para alertas
+
+[scoring]
+weights = { A = 100, B = 40 }  # Tier A entra sozinha; Tier B precisa de consenso
+entry_threshold = 100          # score mínimo para entrar
+exit_threshold = 60            # histerese: só sai abaixo disto
+persistence_bonus = 20         # visto em recolhas separadas por >= persistence_hours
+persistence_hours = 24
+half_life_days = 3             # o peso cai para metade a cada 3 dias sem ser visto
+ttl_days = 7                   # apagado de vez 7 dias após a última observação
+
+[guards]
+max_prefix_v4 = 16             # CIDR mais largo que /16 vai para review.txt
+max_prefix_v6 = 32
+max_entries = 50000            # limite do Check Point Network Feed e Palo Alto
+max_change_ratio = 0.30        # bloqueia publicação se mudar mais de 30 %
+min_size_ratio = 0.50          # bloqueia se cair abaixo de 50 % do anterior
+
+# ---------------------------------------------------------------- fontes
+# ATENÇÃO LICENÇAS: Spamhaus e abuse.ch restringem uso comercial. Piloto em laboratório interno
+# apenas, até haver confirmação escrita ou licença. Ver README.
+
+[sources.spamhaus_drop]
+url = "https://www.spamhaus.org/drop/drop_v4.json"
+tier = "A"
+parser = "drop_json"
+min_interval_minutes = 720     # Spamhaus: no máximo 1x/hora; 1x/dia chega
+stale_after_hours = 48
+expire_on_removal = true       # sai logo que a Spamhaus a retira
+trust_wide_prefixes = true     # DROP lista /12 a /15 sequestrados; não os reter para revisão
+credit = "Spamhaus DROP (c) The Spamhaus Project SLU - https://www.spamhaus.org/drop/"
+
+[sources.spamhaus_drop_v6]
+url = "https://www.spamhaus.org/drop/drop_v6.json"
+tier = "A"
+parser = "drop_json"
+min_interval_minutes = 720
+stale_after_hours = 48
+expire_on_removal = true
+trust_wide_prefixes = true
+credit = "Spamhaus DROPv6 (c) The Spamhaus Project SLU"
+
+[sources.threatfox]
+# Requer Auth-Key gratuita em https://auth.abuse.ch/ . Desativada até a configurar.
+enabled = false
+url = "https://threatfox.abuse.ch/export/csv/ip-port/recent/"
+tier = "A"
+parser = "threatfox_csv"
+min_confidence = 75
+min_interval_minutes = 60
+stale_after_hours = 6
+headers = { "Auth-Key" = "COLOCAR_AQUI" }
+credit = "abuse.ch ThreatFox - https://threatfox.abuse.ch/"
+
+[sources.feodo]
+url = "https://feodotracker.abuse.ch/downloads/ipblocklist_recommended.txt"
+tier = "A"
+parser = "plain"
+min_interval_minutes = 15
+stale_after_hours = 6
+expire_on_removal = true
+credit = "abuse.ch Feodo Tracker - https://feodotracker.abuse.ch/"
+
+[sources.blocklist_de]
+url = "https://lists.blocklist.de/lists/all.txt"
+tier = "B"
+parser = "plain"
+min_interval_minutes = 30
+stale_after_hours = 6
+credit = "blocklist.de - https://www.blocklist.de/"
+
+[sources.et_compromised]
+url = "https://rules.emergingthreats.net/blockrules/compromised-ips.txt"
+tier = "B"
+parser = "plain"
+min_interval_minutes = 60
+stale_after_hours = 12
+credit = "Proofpoint Emerging Threats - https://rules.emergingthreats.net/"
+
+[sources.cins]
+# Lista pública; a versão completa requer registo e EULA (https://cinsarmy.com/list-download/).
+url = "https://cinsscore.com/list/ci-badguys.txt"
+tier = "B"
+parser = "plain"
+min_interval_minutes = 60
+stale_after_hours = 12
+credit = "CINS Army - https://cinsarmy.com/"
+
+# ---------------------------------------------------------------- allowlists
+# Endereços especiais (RFC1918, CGNAT, loopback, multicast, documentação...) estão sempre incluídos.
+
+[allowlists.local]
+kind = "file"
+location = "allowlists/local.txt"      # DNS públicos, serviços de segurança, exceções
+
+[allowlists.cliente]
+kind = "file"
+location = "allowlists/cliente.txt"    # IPs públicos do cliente, peers VPN, parceiros
+
+[allowlists.cloudflare_v4]
+kind = "url_plain"
+location = "https://www.cloudflare.com/ips-v4"
+
+[allowlists.cloudflare_v6]
+kind = "url_plain"
+location = "https://www.cloudflare.com/ips-v6"
+
+[allowlists.aws_cloudfront]
+kind = "aws_json"
+location = "https://ip-ranges.amazonaws.com/ip-ranges.json"
+aws_services = ["CLOUDFRONT"]          # NÃO pôr EC2: é de lá que vem muito C2
+
+[allowlists.google]
+# goog.json inclui a GCP; subtrai-se cloud.json para ficar só com os serviços Google (Workspace, etc.).
+# Sem isto, VMs de clientes GCP (onde há muito C2) ficariam na allowlist.
+kind = "google_json"
+location = "https://www.gstatic.com/ipranges/goog.json"
+exclude_location = "https://www.gstatic.com/ipranges/cloud.json"
+
+[allowlists.m365]
+kind = "m365_json"
+location = "https://endpoints.office.com/endpoints/worldwide?clientrequestid=b10c5ed1-bad1-445f-b386-b919946339a7"

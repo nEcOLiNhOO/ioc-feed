@@ -1,0 +1,70 @@
+# Atualiza o feed a cada hora e faz commit de feed/*.txt quando muda.
+# Link para o firewall: https://raw.githubusercontent.com/<conta>/<repo>/main/feed/ioc-ip.txt
+name: update-feed
+
+on:
+  schedule:
+    - cron: "17 * * * *"      # minuto 17 de cada hora (o GitHub pode atrasar alguns minutos)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-feed
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # O estado (SQLite + cache dos downloads) persiste entre execuções via cache, não via git.
+      - name: Restaurar estado
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: iocfeed-state-${{ github.run_id }}
+          restore-keys: iocfeed-state-
+
+      - name: Testes
+        run: python -m unittest discover -s tests
+
+      - name: Gerar feed
+        id: run
+        run: |
+          set +e
+          python -m iocfeed -c config.github.toml run
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 2 = guardas bloquearam a publicação: mantém-se o ficheiro anterior, o job fica a vermelho para alertar.
+          if [ $code -ne 0 ] && [ $code -ne 2 ]; then exit $code; fi
+
+      - name: Guardar estado
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: iocfeed-state-${{ github.run_id }}
+
+      - name: Commit do feed
+        if: steps.run.outputs.code == '0'
+        run: |
+          git config user.name  "ioc-feed-bot"
+          git config user.email "ioc-feed-bot@users.noreply.github.com"
+          git add feed/ioc-ip.txt feed/ioc-ip-hosts.txt feed/ioc-net.txt feed/metadata.json
+          if git diff --cached --quiet; then echo "sem alterações"; exit 0; fi
+          git commit -m "feed: $(python -c "import json;m=json.load(open('feed/metadata.json'));print(m['entries'],'entradas, +',m['added'],'-',m['removed'])")"
+          git push
+
+      - name: Falhar se as guardas bloquearam
+        if: steps.run.outputs.code == '2'
+        run: |
+          echo "::error::Publicação bloqueada pelas guardas; ver o log do passo 'Gerar feed'."
+          exit 1

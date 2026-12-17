@@ -1,0 +1,7 @@
+state/
+config.toml
+feed/archive/
+feed/review.txt
+feed/allowlist-hits.txt
+feed/.*.tmp
+__pycache__/

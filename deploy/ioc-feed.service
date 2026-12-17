@@ -1,0 +1,17 @@
+[Unit]
+Description=Agregador de feeds IOC (uma execução)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=iocfeed
+Group=iocfeed
+WorkingDirectory=/opt/ioc-feed
+ExecStart=/usr/bin/python3 -m iocfeed -c /opt/ioc-feed/config.toml run
+# Código de saída 2 = publicação bloqueada pelas guardas (já alertado); não é falha do serviço.
+SuccessExitStatus=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/ioc-feed/state /var/www/ioc-feed
+PrivateTmp=true

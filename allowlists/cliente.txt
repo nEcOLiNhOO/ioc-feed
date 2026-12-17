@@ -1,0 +1,1 @@
+# IPs públicos do cliente, peers VPN, parceiros e gateways do ISP. Um IP/CIDR por linha.

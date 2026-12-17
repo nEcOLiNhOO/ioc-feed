@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-12-17T15:22:43Z",
+  "entries": 1672,
+  "hosts": 26,
+  "networks": 1646,
+  "added": 1672,
+  "removed": 0,
+  "sha256": {
+    "ioc-ip.txt": "3dac7bfa5c093fb5f4ba0b2a78f13044cf70cb1dd84af7a73ef9abe0e6ce9680",
+    "ioc-ip-hosts.txt": "b610aae99ca0ec61c9ac0c137046e40171c7068bfce909a5aa87dfcefaeefc87",
+    "ioc-net.txt": "5ff4aa2d27b0589d5bd35ba4947886dbbf506f0b9e95d5dfa0c50fcac097b734"
+  },
+  "entries_by_source": {
+    "spamhaus_drop": 1584,
+    "spamhaus_drop_v6": 81,
+    "feodo": 1,
+    "blocklist_de": 6,
+    "cins": 6,
+    "et_compromised": 6
+  },
+  "sources": {
+    "spamhaus_drop": {
+      "fresh": false,
+      "error": null,
+      "fetched_at": 1797520932.2997384,
+      "count": 1758,
+      "removed": 0
+    },
+    "spamhaus_drop_v6": {
+      "fresh": false,
+      "error": null,
+      "fetched_at": 1797520932.2997384,
+      "count": 91,
+      "removed": 0
+    },
+    "feodo": {
+      "fresh": false,
+      "error": null,
+      "fetched_at": 1797520932.2997384,
+      "count": 1,
+      "removed": 0
+    },
+    "blocklist_de": {
+      "fresh": false,
+      "error": null,
+      "fetched_at": 1797520932.2997384,
+      "count": 27342,
+      "removed": 0
+    },
+    "et_compromised": {
+      "fresh": false,
+      "error": null,
+      "fetched_at": 1797520932.2997384,
+      "count": 1785,
+      "removed": 0
+    },
+    "cins": {
+      "fresh": false,
+      "error": null,
+      "fetched_at": 1797520932.2997384,
+      "count": 15000,
+      "removed": 0
+    }
+  },
+  "credits": [
+    "Spamhaus DROP (c) The Spamhaus Project SLU - https://www.spamhaus.org/drop/",
+    "Spamhaus DROPv6 (c) The Spamhaus Project SLU",
+    "abuse.ch Feodo Tracker - https://feodotracker.abuse.ch/",
+    "blocklist.de - https://www.blocklist.de/",
+    "Proofpoint Emerging Threats - https://rules.emergingthreats.net/",
+    "CINS Army - https://cinsarmy.com/"
+  ],
+  "allowlists": {
+    "special": 26,
+    "local": 12,
+    "cliente": 0,
+    "cloudflare_v4": 15,
+    "cloudflare_v6": 7,
+    "aws_cloudfront": 252,
+    "google": 397,
+    "m365": 92
+  },
+  "held_for_review": 0,
+  "warnings": []
+}

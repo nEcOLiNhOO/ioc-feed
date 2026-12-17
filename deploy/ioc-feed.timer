@@ -1,0 +1,10 @@
+[Unit]
+Description=Executa o agregador de feeds IOC a cada hora
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=300
+Persistent=true
+
+[Install]
+WantedBy=timers.target
