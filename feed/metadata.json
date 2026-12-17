@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T15:22:43Z",
+  "generated_at": "2026-12-17T15:37:55Z",
   "entries": 1672,
   "hosts": 26,
   "networks": 1646,
@@ -20,44 +20,44 @@
   },
   "sources": {
     "spamhaus_drop": {
-      "fresh": false,
+      "fresh": true,
       "error": null,
-      "fetched_at": 1797520932.2997384,
+      "fetched_at": 1797521875.099014,
       "count": 1758,
       "removed": 0
     },
     "spamhaus_drop_v6": {
-      "fresh": false,
+      "fresh": true,
       "error": null,
-      "fetched_at": 1797520932.2997384,
+      "fetched_at": 1797521875.099014,
       "count": 91,
       "removed": 0
     },
     "feodo": {
-      "fresh": false,
+      "fresh": true,
       "error": null,
-      "fetched_at": 1797520932.2997384,
+      "fetched_at": 1797521875.099014,
       "count": 1,
       "removed": 0
     },
     "blocklist_de": {
-      "fresh": false,
+      "fresh": true,
       "error": null,
-      "fetched_at": 1797520932.2997384,
-      "count": 27342,
+      "fetched_at": 1797521875.099014,
+      "count": 27320,
       "removed": 0
     },
     "et_compromised": {
-      "fresh": false,
+      "fresh": true,
       "error": null,
-      "fetched_at": 1797520932.2997384,
+      "fetched_at": 1797521875.099014,
       "count": 1785,
       "removed": 0
     },
     "cins": {
-      "fresh": false,
+      "fresh": true,
       "error": null,
-      "fetched_at": 1797520932.2997384,
+      "fetched_at": 1797521875.099014,
       "count": 15000,
       "removed": 0
     }
